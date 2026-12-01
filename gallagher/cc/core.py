@@ -514,6 +514,10 @@ class APIEndpoint(RequestHeadersMixin,):
                     elif response.status_code == HTTPStatus.UNAUTHORIZED:
                         raise AuthenticationError()
 
+                # No changes detected, return a blank response
+                except httpx.TimeoutException:
+                    return
+
                 except httpx.RequestError as e:
                     raise (e)
 

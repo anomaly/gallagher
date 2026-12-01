@@ -35,4 +35,4 @@ class TRANSPORT:
     they are based on the documentation provided by Gallagher
     """
 
-    TIMEOUT_POLL = 60.0 # seconds, CC says it should be around 30 seconds
+    TIMEOUT_POLL = 30.0 # seconds, CC says it should be around 30 seconds

@@ -339,9 +339,12 @@ class APIEndpoint(RequestHeadersMixin,):
         """ """
         pass
 
-    async def create(self, **params):
-        """ """
-        pass
+    async def create(self, object: AppBaseModel):
+        """Creates a new object for the resource. """
+        return await self._post(
+            self.__config__.endpoint.href,
+            object
+        )
 
     async def delete(self):
         """ """

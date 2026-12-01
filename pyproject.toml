@@ -47,4 +47,5 @@ dev = [
     "coverage>=7.13.4",
     "zensical>=0.0.42",
     "ruff>=0.16.0",
+    "faker>=40.63.0",
 ]

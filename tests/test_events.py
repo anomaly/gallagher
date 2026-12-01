@@ -53,7 +53,7 @@ async def test_event_groups(api_client: APIClient):
 async def test_event_updates(api_client: APIClient):
     """ Test polling events from the Command Centre
     
-    - Run around 10 loops and then quit
+    - Run a few loops and then quit
     - Don't do this via a fixture as we need to poll
     """
 
@@ -67,6 +67,7 @@ async def test_event_updates(api_client: APIClient):
     ):
         for update_event in updates.events:
             assert type(update_event) is EventSummary
-            count += 1
-            if count > 3:
-                event.set()
+            
+        count += 1
+        if count > 3:
+            event.set()

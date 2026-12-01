@@ -30,6 +30,8 @@ import base64
 import ssl
 import httpx
 
+from time import sleep
+
 from pydantic_settings import BaseSettings
 from pydantic import (
     Field,
@@ -51,6 +53,8 @@ from ..dto.utils import (
 from ..dto.response import (
     DiscoveryResponse,
 )
+
+from gallagher.dto.response.event import EventSummaryResponse
 
 from ..enum import (
     SearchSortOrder,
@@ -491,8 +495,10 @@ class APIEndpoint(RequestHeadersMixin,):
                         timeout=TRANSPORT.TIMEOUT_POLL,
                     )
 
-                    if response.status_code == HTTPStatus.OK:
+                    # Sleep to reduce load on the server (per docs https://help.security.gallagher.com/knowledge-hub/developer/rest-api/events#receiving-new-events-as-they-occur-starting-from-now-with-no-long-polls)
+                    sleep(0.1);
 
+                    if response.status_code == HTTPStatus.OK:
                         parsed_obj = self.__config__.dto_follow.model_validate(
                             response.json()
                         )
@@ -516,7 +522,7 @@ class APIEndpoint(RequestHeadersMixin,):
 
                 # No changes detected, return a blank response
                 except httpx.TimeoutException:
-                    return
+                    yield EventSummaryResponse(events=[])
 
                 except httpx.RequestError as e:
                     raise (e)

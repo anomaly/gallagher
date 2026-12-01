@@ -31,7 +31,7 @@ async def event_summary(api_client: APIClient) -> EventSummaryResponse:
 
 
 async def test_event_types(event_types: EventTypeResponse):
-    """Tests the Event Listing Resposne type"""
+    """Tests the Event Listing Response type"""
     assert type(event_types) is EventTypeResponse
 
 

@@ -5,6 +5,8 @@
 import pytest
 import asyncio
 
+from gallagher.cc import APIClient
+
 from gallagher.dto.response import (
     EventTypeResponse,
     EventSummaryResponse,
@@ -14,29 +16,22 @@ from gallagher.dto.summary.event import (
     EventSummary,
 )
 
-from gallagher.cc.alarms.events import (
-    EventType,
-    Event,
-    EventGroups,
-)
-
-
 @pytest.fixture
-async def event_types() -> EventTypeResponse:
+async def event_types(api_client: APIClient) -> EventTypeResponse:
     """Fetch the Event Types list from CC"""
-    response = await EventType.list()
+    response = await api_client.event_types.list()
     return response
 
 
 @pytest.fixture
-async def event_summary() -> EventSummaryResponse:
+async def event_summary(api_client: APIClient) -> EventSummaryResponse:
     """Fetch a list of Events from the CC"""
-    response = await Event.list()    
+    response = await api_client.events.list()    
     return response
 
 
 async def test_event_types(event_types: EventTypeResponse):
-    """Tests the Event Listing Resposne type"""
+    """Tests the Event Listing Response type"""
     assert type(event_types) is EventTypeResponse
 
 
@@ -45,20 +40,20 @@ async def test_event_summary(event_summary: EventSummaryResponse):
     assert type(event_summary) is EventSummaryResponse
 
 
-async def test_event_groups():
+async def test_event_groups(api_client: APIClient):
     """Get a list of Event Groups 
     
     These will be used by other endpoints to filter events
     """
-    response = await EventGroups.list()
+    response = await api_client.event_groups.list()
     assert type(response) is EventTypeResponse
     assert len(response.event_groups) > 0
 
 
-async def test_event_updates():
+async def test_event_updates(api_client: APIClient):
     """ Test polling events from the Command Centre
     
-    - Run around 10 loops and then quit
+    - Run a few loops and then quit
     - Don't do this via a fixture as we need to poll
     """
 
@@ -67,11 +62,12 @@ async def test_event_updates():
     event = asyncio.Event()
     count = 0
 
-    async for updates in Event.follow(
+    async for updates in api_client.events.follow(
         asyncio_event=event,
     ):
         for update_event in updates.events:
             assert type(update_event) is EventSummary
-            count += 1
-            if count > 3:
-                event.set()
+            
+        count += 1
+        if count > 3:
+            event.set()

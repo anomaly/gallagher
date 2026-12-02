@@ -24,7 +24,7 @@ tasks:
 
       this does not run coverage or provide tap output
     cmds:
-      - uv run coverage run -m pytest -s tests/{{.CLI_ARGS}}
+      - uv run coverage run -m pytest -s tests/{{.CLI_ARGS}} -v
   test:tap:
     desc: runs tests with tap output
     summary: runs all the tests inside the virtualenv, optionally
@@ -63,7 +63,11 @@ tasks:
   dev:docs:
     desc: run the mkdocs server with appropriate flags
     cmds:
-      - cd docs && uv run -m mkdocs serve --open -a localhost:8001
+      - uv run zensical serve
+  mcp:serve:
+    desc: runs the mcp server for development
+    cmds:
+      - uv run gala-mcp-server --dev --reload --host
   debug:get:
     desc: use httpie to get payload from CC
     summary: |
@@ -71,14 +75,17 @@ tasks:
       appends the required headers, assumes the environment
       variables are set.
 
-      you must pass in the partial url (past /api), 
+      you must pass in the partial url (past /api),
       along with any parameters.
 
       by no suffix is provided CC returns a list of hateoas
       compliant endpoints.
     cmds:
       - |
-        http get \
+        http \
+        --cert=.certs/anomaly-gallagher.pem \
+        --cert-key=.certs/anomaly-gallagher.key \
+        get \
         https://commandcentre-api-au.security.gallagher.cloud/api/{{.CLI_ARGS}} \
         "Authorization: GGL-API-KEY $GACC_API_KEY"
   debug:delete:
@@ -89,10 +96,13 @@ tasks:
       appends the required headers, assumes the environment
       variables are set.
 
-      you must pass in the partial url (past /api), 
+      you must pass in the partial url (past /api),
       along with any parameters.
     cmds:
       - |
-        http delete \
+        http \
+        --cert=.certs/anomaly-gallagher.pem \
+        --cert-key=.certs/anomaly-gallagher.key \
+        delete \
         https://commandcentre-api-au.security.gallagher.cloud/api/{{.CLI_ARGS}} \
         "Authorization: GGL-API-KEY $GACC_API_KEY"

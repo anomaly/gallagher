@@ -336,10 +336,6 @@ class APIEndpoint(RequestHeadersMixin,):
             self.__config__.dto_retrieve,
         )
 
-    async def modify(self):
-        """ """
-        pass
-
     async def create(self, object: IdentityMixin):
         """Creates a new object for the resource. """
         return await self._post(
@@ -347,9 +343,22 @@ class APIEndpoint(RequestHeadersMixin,):
             object
         )
 
-    async def delete(self):
-        """ """
-        pass
+    # TODO: This is rather hacky. Ideally you would have the granularity of only specifying one field to change.
+    async def modify(self, id, new_object: IdentityMixin):
+        """Modifies an existing resource."""
+        return await self._put(
+            f"{self.__config__.endpoint.href}/{id}",
+            new_object
+        )
+
+    async def delete(self, id) -> bool:
+        """Deletes a resource
+         
+        Returns true if the resource was successfully deleted."""
+        return await self._delete(
+            self.__config__.endpoint.href,
+            id
+        )
 
     async def search(
         self,
@@ -635,6 +644,78 @@ class APIEndpoint(RequestHeadersMixin,):
                     raise AuthenticationError()
                 elif response.status_code == HTTPStatus.NOT_FOUND:
                     raise NotFoundException()
+
+            except httpx.RequestError as e:
+                raise (e)
+
+    async def _put(
+        self,
+        url: str,
+        payload: AppBaseModel | None,
+    ) -> bool:
+        """ Generic PUT wrapper with error handling
+
+        Use this internally for all PUT requests, this will handle
+        exception handling and configuration of proxies.
+        """
+        async with httpx.AsyncClient(
+            proxy=self.config.proxy,
+            verify=self.config.ssl_context,
+        ) as _httpx_async:
+
+            try:
+
+                response = await _httpx_async.put(
+                    f"{url}",  # required to turn pydantic object to str
+                    json=payload.model_dump() if payload else None,
+                    headers=self._get_authorization_headers(),
+                )
+
+                await _httpx_async.aclose()
+
+                if response.status_code == HTTPStatus.FORBIDDEN:
+                    raise UnlicensedFeatureException()
+                elif response.status_code == HTTPStatus.UNAUTHORIZED:
+                    raise AuthenticationError()
+
+            except httpx.RequestError as e:
+                raise (e)
+
+    async def _delete(
+        self,
+        url: str,
+        payload: AppBaseModel | None,
+    ) -> bool:
+        """ Generic DELETE wrapper with error handling
+
+        Use this internally for all DELETE requests, this will handle
+        exception handling and configuration of proxies.
+        """
+        async with httpx.AsyncClient(
+            proxy=self.config.proxy,
+            verify=self.config.ssl_context,
+        ) as _httpx_async:
+
+            try:
+
+                response = await _httpx_async.delete(
+                    f"{url}",  # required to turn pydantic object to str
+                    json=payload.model_dump() if payload else None,
+                    headers=self._get_authorization_headers(),
+                )
+
+                await _httpx_async.aclose()
+
+                if response.status_code == HTTPStatus.OK:
+                    # Deleted successfully
+                    return True
+                elif response.status_code == HTTPStatus.NOT_FOUND:
+                    # Data not found
+                    return False
+                elif response.status_code == HTTPStatus.FORBIDDEN:
+                    raise UnlicensedFeatureException()
+                elif response.status_code == HTTPStatus.UNAUTHORIZED:
+                    raise AuthenticationError()
 
             except httpx.RequestError as e:
                 raise (e)

@@ -9,7 +9,28 @@ from gallagher.dto.detail import InterlockGroupDetail
 from gallagher.dto.response import InterlockGroupResponse
 from gallagher.cc.interlock_groups import InterlockGroup
 from gallagher.exception import NotFoundException, UnlicensedFeatureException
-from tests.data_factory import interlock_group_summary_factory
+from tests.data_factory import interlock_group_summary_factory, name_factory
+
+async def test_interlock_group_create_modify_delete(api_client: APIClient):
+    """Tests creating, modifying, and deleting an interlock group."""
+
+    try:
+        test_data = interlock_group_summary_factory()
+
+        # Create the group
+        await api_client.interlock_groups.create(test_data)
+
+        # Make sure the group was successfully created
+        await api_client.interlock_groups.retrieve(test_data.id)
+
+        # Try modifying a property of the group
+        test_data.name = name_factory()
+        await api_client.interlock_groups.modify(test_data.id, test_data)
+
+        # Try deleting the group
+        assert api_client.interlock_groups.delete(test_data.id)
+    except (UnlicensedFeatureException, NotFoundException):
+        pytest.skip("Missing license")
 
 
 @pytest.fixture

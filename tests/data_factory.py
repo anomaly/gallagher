@@ -11,6 +11,9 @@ from gallagher.dto.summary.interlock_group import InterlockGroupSummary
 
 fake = Faker()
 
+def name_factory():
+    return fake.name()
+
 def competency_summary_factory():
     return CompetencySummary(
         name=fake.name(),

@@ -32,6 +32,7 @@ async def test_cardholder_list(cardholder_summary: CardholderSummaryResponse):
     """Test for the cardholder list"""
     assert type(cardholder_summary) is CardholderSummaryResponse
     assert type(cardholder_summary.results) is list
+    print(cardholder_summary.results)
     assert len(cardholder_summary.results) > 0
 
 

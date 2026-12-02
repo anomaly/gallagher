@@ -48,4 +48,5 @@ dev = [
     "zensical>=0.0.42",
     "ruff>=0.16.0",
     "faker>=40.63.0",
+    "pytest-xdist>=3.8.0",
 ]

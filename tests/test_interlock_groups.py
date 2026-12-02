@@ -8,13 +8,24 @@ from gallagher.cc import APIClient
 from gallagher.dto.detail import InterlockGroupDetail
 from gallagher.dto.response import InterlockGroupResponse
 from gallagher.cc.interlock_groups import InterlockGroup
+from gallagher.exception import NotFoundException, UnlicensedFeatureException
+from tests.data_factory import interlock_group_summary_factory
 
 
 @pytest.fixture
 async def interlock_group_summary(api_client: APIClient) -> InterlockGroupResponse:
     """Makes a single call to the interlock group list"""
-    response = await api_client.interlock_groups.list()
-    return response
+    
+    try:
+        # Fill it with dummy data
+        for _ in range(1, 3):
+            await api_client.interlock_groups.create(
+                interlock_group_summary_factory()
+            )
+        response = await api_client.interlock_groups.list()
+        return response
+    except (UnlicensedFeatureException, NotFoundException):
+        pytest.skip("Missing license")
 
 
 async def test_interlock_group_list(interlock_group_summary: InterlockGroupResponse):

@@ -8,13 +8,25 @@ from gallagher.cc import APIClient
 from gallagher.dto.detail import FenceZoneDetail
 from gallagher.dto.response import FenceZoneResponse
 from gallagher.cc.fence_zones import FenceZone
+from gallagher.exception import NotFoundException, UnlicensedFeatureException
+from tests.data_factory import fence_zone_summary_factory
 
 
 @pytest.fixture
 async def fence_zone_summary(api_client: APIClient) -> FenceZoneResponse:
     """Makes a single call to the fence zone list"""
-    response = await api_client.fence_zones.list()
-    return response
+    
+    try:
+        # Fill it with dummy data
+        for _ in range(1, 3):
+            await api_client.fence_zones.create(
+                fence_zone_summary_factory()
+            )
+
+        response = await api_client.fence_zones.list()
+        return response
+    except (UnlicensedFeatureException, NotFoundException):
+        pytest.skip("Missing license")
 
 
 async def test_fence_zone_list(fence_zone_summary: FenceZoneResponse):

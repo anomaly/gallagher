@@ -8,13 +8,24 @@ from gallagher.cc import APIClient
 from gallagher.dto.detail import ElevatorDetail
 from gallagher.dto.response import ElevatorResponse
 from gallagher.cc.elevators import Elevator
+from gallagher.exception import NotFoundException, UnlicensedFeatureException
+from tests.data_factory import elevator_summary_factory
 
 
 @pytest.fixture
 async def elevator_summary(api_client: APIClient) -> ElevatorResponse:
     """Makes a single call to the elevator group list"""
-    response = await api_client.elevators.list()
-    return response
+    
+    try:
+        # Fill it with dummy data
+        for _ in range(1, 3):
+            await api_client.elevators.create(
+                elevator_summary_factory()
+            )
+        response = await api_client.elevators.list()
+        return response
+    except (UnlicensedFeatureException, NotFoundException):
+        pytest.skip("Missing license")
 
 
 async def test_elevator_list(elevator_summary: ElevatorResponse):

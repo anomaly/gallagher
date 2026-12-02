@@ -48,6 +48,7 @@ from ..const import (
 from ..dto.utils import (
     AppBaseModel,
     AppBaseResponseWithFollowModel,
+    IdentityMixin,
 )
 
 from ..dto.response import (
@@ -339,7 +340,7 @@ class APIEndpoint(RequestHeadersMixin,):
         """ """
         pass
 
-    async def create(self, object: AppBaseModel):
+    async def create(self, object: IdentityMixin):
         """Creates a new object for the resource. """
         return await self._post(
             self.__config__.endpoint.href,
@@ -608,7 +609,8 @@ class APIEndpoint(RequestHeadersMixin,):
 
                 response = await _httpx_async.post(
                     f"{url}",  # required to turn pydantic object to str
-                    json=payload.model_dump() if payload else None,
+                    # mode="json" is necessary for objects with an HttpUrl field
+                    json=payload.model_dump(mode="json") if payload else None,
                     headers=self._get_authorization_headers(),
                 )
 
@@ -631,6 +633,8 @@ class APIEndpoint(RequestHeadersMixin,):
                     raise UnlicensedFeatureException()
                 elif response.status_code == HTTPStatus.UNAUTHORIZED:
                     raise AuthenticationError()
+                elif response.status_code == HTTPStatus.NOT_FOUND:
+                    raise NotFoundException()
 
             except httpx.RequestError as e:
                 raise (e)

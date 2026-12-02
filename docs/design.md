@@ -195,7 +195,7 @@ These wrappers raise the following `Exceptions` when they encounter the correspo
 
 Each API consumer inherits from `APIEndpont` which is defined in `gallagher.cc.core`. Before each endpoint is executed we run an internal discovery process (see the `_discover` method in `APIEndoint` class).
 
-We do this to be forwards compatible (see [HATEOAS chapter](https://gallaghersecurity.github.io/cc-rest-docs/ref/events.html) in Gallagher's documentation), but caches the response across a session (a session being an application life cycle) to increase API round trip performance.
+We do this to be forwards compatible (see [HATEOAS chapter](https://help.security.gallagher.com/knowledge-hub/developer/rest-api/forward-compatibility-hateoas) in Gallagher's documentation), but caches the response across a session (a session being an application life cycle) to increase API round trip performance.
 
 The discovered state of the server is stored in a singleton, that's used by all the API endpoints. This can be found in the `core` package, as the `CURRENT` attribute of the `Capabilities` class. This is always an instance of `DiscoveryResponse`. Because this is instantiated as part of the bootstrap, initially all the URLs are set to `None`, the values are populated ahead of the first API call made to the server.
 

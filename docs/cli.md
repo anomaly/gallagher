@@ -43,10 +43,6 @@ gala ch find devraj
 
 The following is an auto-generated reference for the CLI commands and options and is kept upto date within the code itself.
 
-::: mkdocs-typer2
-    :module: gallagher.cli
-    :name: app
-
 ## Resources
 
 - [Command Line Interface Guidelines - clig.dev](https://clig.dev)

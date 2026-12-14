@@ -120,7 +120,7 @@ The `CommandCentreConfig` class provides a number of options that you can set to
 
 Thanks to `httpx` we have proxy support built in out of the box. By default the `proxy` is set to `None` indicating that one isn't in use. If you wish to use a proxy for your use case, then simply set the `proxy` to the URL of the proxy server.
 
-For information on advanced configuration options [see the httpx documentation](https://www.python-httpx.org/advanced/proxies/). As always be very careful where you retrieve the proxy information from, and do not version control it.
+For information on advanced configuration options [see the httpx documentation](https://pydantic.dev/docs/httpx2/advanced/proxies/). As always be very careful where you retrieve the proxy information from, and do not version control it.
 
 ## Usage
 

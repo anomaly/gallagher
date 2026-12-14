@@ -1,6 +1,6 @@
 """ Command Centre bindings
 
-    After enabling the Gateway for your server and REST API user, you need 
+    After enabling the Gateway for your server and REST API user, you need
     only to replace the local server's URL with the cloud API Gateway one.
 
     Example Local request:
@@ -8,7 +8,7 @@
         <client certificate thumbprint e89ef121958...>
         GET https://servername.yourcompany.local:8904/api/cardholders
         Authorization: GGL-API-KEY F6F0-C8F0-
-        
+
     Equivalent Gateway request:
 
         <client certificate thumbprint e89ef121958...>
@@ -24,7 +24,7 @@
 from typing import Optional
 from datetime import datetime
 
-import httpx
+import httpx2
 
 from ..dto.detail.discover import (
     FeaturesDetail,
@@ -129,10 +129,10 @@ class APIClient(RequestHeadersMixin,):
         request_hooks: list = [],
         response_hooks: list = []
     ):
-        
+
         # Use the default values if no configuration is provided
         self.config = config or CommandCentreConfig()
-        
+
         self._CAPABILITIES = DiscoveryResponse(
             version="0.0.0.0",  # Indicates that it's not been discovered
             features=FeaturesDetail(),
@@ -317,7 +317,7 @@ class APIClient(RequestHeadersMixin,):
             # dynamically populated, we have to call the get_config method
             return
 
-        with httpx.Client(
+        with httpx2.Client(
             proxy=self.config.proxy,
             verify=self.config.ssl_context,
         ) as _httpx_async:

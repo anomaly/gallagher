@@ -154,7 +154,7 @@ through to self recursive references (where the data is nested) with additional 
 
 This API client primarily depends on the following libraries:
 
-- [httpx](https://www.python-httpx.org), fo transporting and parsing HTTP requests
+- [httpx2](https://pydantic.dev/docs/httpx2/), fo transporting and parsing HTTP requests
 - [pydantic](https://pydantic.dev), for validating responses and constructing request bodies
 
 We use [Taskfile](https://taskfile.dev) to automate running tasks.

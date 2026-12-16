@@ -3,7 +3,7 @@
 """
 
 import pytest
-import httpx
+import httpx2
 
 from gallagher.cc.core import (
     CommandCentreConfig,
@@ -28,7 +28,7 @@ async def discover_response(cc_config: CommandCentreConfig) -> DiscoveryResponse
     header_mixin = RequestHeadersMixin()
     header_mixin.config = cc_config
 
-    async with httpx.AsyncClient(
+    async with httpx2.AsyncClient(
         proxy=cc_config.proxy,
         verify=cc_config.ssl_context,
     ) as _httpx_async:

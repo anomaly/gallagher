@@ -8,7 +8,7 @@ a configuration that is assigned to the variable __config__.
 
 The endpoint variable in the EndpointConfig should be assigned to a reference
 to the endpoint in the DiscoveryResponse object. When initialised the
-endpoint will be assigned to None but will self heal as part of 
+endpoint will be assigned to None but will self heal as part of
 the bootstrapping process.
 """
 from .. import __version__
@@ -28,7 +28,7 @@ from http import HTTPStatus  # Provides constants for HTTP status codes
 
 import base64
 import ssl
-import httpx
+import httpx2
 
 from time import sleep
 
@@ -72,10 +72,10 @@ from ..exception import (
 
 def _sanitise_name_param(name: str) -> str:
     """
-    Limits the returned items to those with a name that matches this string. 
-    Without surrounding quotes or a percent sign or underscore, 
-    it is a substring match; surround the parameter with double quotes "..." 
-    for an exact match. Without quotes, a percent sign % will match any substring 
+    Limits the returned items to those with a name that matches this string.
+    Without surrounding quotes or a percent sign or underscore,
+    it is a substring match; surround the parameter with double quotes "..."
+    for an exact match. Without quotes, a percent sign % will match any substring
     and an underscore will match any single character.
     """
     if name.startswith('"') and name.endswith('"'):
@@ -88,7 +88,7 @@ def _sanitise_name_param(name: str) -> str:
 
 class RequestHeadersMixin():
     """Mixin to provide request headers for Gallagher API calls
-    
+
     Reason for this being a mixin is to allow both the APIClient and
     APIEndpoint to share the same method for generating headers.
     """
@@ -135,20 +135,20 @@ class RequestHeadersMixin():
             Command Centre.
             """
             raise ValueError("API key is not in the right format")
-        
 
-        # Authentication header based on the configuration 
+
+        # Authentication header based on the configuration
         # see gallagher/#65 for more information
-        # 
+        #
         # From the Gallagher docs:
         # Tempting as it may be, do not interpret is as a GUID.
         authorization_header = f"GGL-API-KEY {self.config.api_key}"
         if self.config.use_basic_authentication:
             # From the Gallagher docs
-            # There are two ways you can pass the API key to the server: 
-            # following an authorisation method of GGL-API-KEY, or 
-            # (in 9.0 or later) in the style of HTTP Basic authentication: 
-            # prefixed with a colon, Base64-encoded, and following 
+            # There are two ways you can pass the API key to the server:
+            # following an authorisation method of GGL-API-KEY, or
+            # (in 9.0 or later) in the style of HTTP Basic authentication:
+            # prefixed with a colon, Base64-encoded, and following
             # an authorisation method of Basic.
             encoded = base64.b64encode(
                 f":{self.config.api_key}".encode("utf-8")
@@ -160,7 +160,7 @@ class RequestHeadersMixin():
             "User-Agent": f"GallagherPyToolkit/{__version__}",
             "Authorization": authorization_header,
         }
-    
+
 
 class CommandCentreConfig(BaseSettings):
     """ Configuration for Command Centre API client """
@@ -183,7 +183,7 @@ class CommandCentreConfig(BaseSettings):
     api_base: HttpUrl = Field(
         default=URL.CLOUD_GATEWAY_AU,
         description="Base URL for Command Centre REST API",
-    )   
+    )
 
     # Default is set to the library, set this to your application
     client_id: str = Field(
@@ -216,7 +216,7 @@ class CommandCentreConfig(BaseSettings):
         if not self.file_tls_certificate:
             """TLS certificate is required for SSL context"""
             return None
-        
+
         context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
         context.load_cert_chain(
             certfile=self.file_tls_certificate,
@@ -353,7 +353,7 @@ class APIEndpoint(RequestHeadersMixin,):
 
     async def delete(self, id) -> bool:
         """Deletes a resource
-         
+
         Returns true if the resource was successfully deleted."""
         return await self._delete(
             self.__config__.endpoint.href,
@@ -494,7 +494,7 @@ class APIEndpoint(RequestHeadersMixin,):
         # Initial url is set to endpoint_follow
         url = f"{self.__config__.endpoint_follow.href}"
 
-        async with httpx.AsyncClient(
+        async with httpx2.AsyncClient(
             proxy=self.config.proxy,
             verify=self.config.ssl_context,
         ) as _httpx_async:
@@ -534,10 +534,10 @@ class APIEndpoint(RequestHeadersMixin,):
                         raise AuthenticationError()
 
                 # No changes detected, return a blank response
-                except httpx.TimeoutException:
+                except httpx2.TimeoutException:
                     yield EventSummaryResponse(events=[])
 
-                except httpx.RequestError as e:
+                except httpx2.RequestError as e:
                     raise (e)
 
     async def _get(
@@ -559,7 +559,7 @@ class APIEndpoint(RequestHeadersMixin,):
         :param str url: URL to fetch the data from
         :param AppBaseModel response_class: DTO to be used for list requests
         """
-        async with httpx.AsyncClient(
+        async with httpx2.AsyncClient(
             proxy=self.config.proxy,
             verify=self.config.ssl_context,
         ) as _httpx_async:
@@ -592,7 +592,7 @@ class APIEndpoint(RequestHeadersMixin,):
                 elif response.status_code == HTTPStatus.UNAUTHORIZED:
                     raise AuthenticationError()
 
-            except httpx.RequestError as e:
+            except httpx2.RequestError as e:
                 raise (e)
 
     async def _post(
@@ -607,9 +607,9 @@ class APIEndpoint(RequestHeadersMixin,):
         exception handling and configuration of proxies.
 
         The behaviour is very similar to the _get method, except
-        parsing and sending out a body as part of the request. 
+        parsing and sending out a body as part of the request.
         """
-        async with httpx.AsyncClient(
+        async with httpx2.AsyncClient(
             proxy=self.config.proxy,
             verify=self.config.ssl_context,
         ) as _httpx_async:
@@ -645,7 +645,7 @@ class APIEndpoint(RequestHeadersMixin,):
                 elif response.status_code == HTTPStatus.NOT_FOUND:
                     raise NotFoundException()
 
-            except httpx.RequestError as e:
+            except httpx2.RequestError as e:
                 raise (e)
 
     async def _put(
@@ -658,7 +658,7 @@ class APIEndpoint(RequestHeadersMixin,):
         Use this internally for all PUT requests, this will handle
         exception handling and configuration of proxies.
         """
-        async with httpx.AsyncClient(
+        async with httpx2.AsyncClient(
             proxy=self.config.proxy,
             verify=self.config.ssl_context,
         ) as _httpx_async:
@@ -678,7 +678,7 @@ class APIEndpoint(RequestHeadersMixin,):
                 elif response.status_code == HTTPStatus.UNAUTHORIZED:
                     raise AuthenticationError()
 
-            except httpx.RequestError as e:
+            except httpx2.RequestError as e:
                 raise (e)
 
     async def _delete(
@@ -691,7 +691,7 @@ class APIEndpoint(RequestHeadersMixin,):
         Use this internally for all DELETE requests, this will handle
         exception handling and configuration of proxies.
         """
-        async with httpx.AsyncClient(
+        async with httpx2.AsyncClient(
             proxy=self.config.proxy,
             verify=self.config.ssl_context,
         ) as _httpx_async:
@@ -717,5 +717,5 @@ class APIEndpoint(RequestHeadersMixin,):
                 elif response.status_code == HTTPStatus.UNAUTHORIZED:
                     raise AuthenticationError()
 
-            except httpx.RequestError as e:
+            except httpx2.RequestError as e:
                 raise (e)
